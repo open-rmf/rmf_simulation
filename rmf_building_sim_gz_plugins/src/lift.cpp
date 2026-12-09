@@ -47,6 +47,7 @@ private:
   // TODO(luca) make this a parameter of the lift manager
   static constexpr double PUBLISH_DT = 1.0;
   rclcpp::Node::SharedPtr _ros_node;
+  std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> _executor;
 
   rclcpp::Publisher<LiftState>::SharedPtr _lift_state_pub;
   rclcpp::Subscription<LiftRequest>::SharedPtr _lift_request_sub;
@@ -440,6 +441,8 @@ public:
       rclcpp::init(0, nullptr);
     std::string plugin_name("rmf_simulation_lift_manager");
     _ros_node = std::make_shared<rclcpp::Node>(plugin_name);
+    _executor = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+    _executor->add_node(_ros_node);
 
     const auto reliable_qos = rclcpp::QoS(100).reliable();
     _lift_state_pub = _ros_node->create_publisher<LiftState>(
@@ -547,7 +550,7 @@ public:
       _aabb_read = true;
     }
 
-    rclcpp::spin_some(_ros_node);
+    _executor->spin_some();
 
     // Don't update the pose if the simulation is paused
     if (info.paused)

@@ -34,6 +34,7 @@ private:
   // TODO(luca) make this a parameter of the door manager
   static constexpr double PUBLISH_DT = 1.0;
   rclcpp::Node::SharedPtr _ros_node;
+  std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> _executor;
   rclcpp::Publisher<DoorState>::SharedPtr _door_state_pub;
   rclcpp::Subscription<DoorRequest>::SharedPtr _door_request_sub;
 
@@ -176,6 +177,8 @@ public:
       rclcpp::init(0, nullptr);
 
     _ros_node = std::make_shared<rclcpp::Node>("rmf_simulation_door_manager");
+    _executor = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+    _executor->add_node(_ros_node);
 
     RCLCPP_INFO(_ros_node->get_logger(),
       "Loading DoorManager");
@@ -250,7 +253,7 @@ public:
 
   void PreUpdate(const UpdateInfo& info, EntityComponentManager& ecm) override
   {
-    rclcpp::spin_some(_ros_node);
+    _executor->spin_some();
     if (_first_iteration)
     {
       _first_iteration = false;
