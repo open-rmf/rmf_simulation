@@ -54,6 +54,7 @@ private:
   std::unique_ptr<rmf_robot_sim_common::SlotcarCommon> dataPtr;
   gz::transport::Node _gz_node;
   rclcpp::Node::SharedPtr _ros_node;
+  std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> _executor;
 
   EntityComponentManager* _ecm;
 
@@ -207,6 +208,8 @@ void SlotcarPlugin::Configure(const Entity& entity,
   std::string plugin_name("plugin_" + model_name);
   rmf_plugins_utils::sanitize_node_name(plugin_name);
   _ros_node = std::make_shared<rclcpp::Node>(plugin_name);
+  _executor = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+  _executor->add_node(_ros_node);
   // TODO Check if executor is getting callbacks
   //executor = std::make_unique<rclcpp::executors::MultiThreadedExecutor>();
   //executor->add_node(_ros_node);
@@ -511,7 +514,7 @@ void SlotcarPlugin::PreUpdate(const UpdateInfo& info,
   }
 
   // TODO parallel thread executor?
-  rclcpp::spin_some(_ros_node);
+  _executor->spin_some();
 
   // After initialization once, this set will have at least one exclusion, which
   // is the itself.

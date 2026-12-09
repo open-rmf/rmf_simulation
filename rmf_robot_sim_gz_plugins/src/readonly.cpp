@@ -55,6 +55,7 @@ public:
 private:
   std::unique_ptr<rmf_readonly_common::ReadonlyCommon> _readonly_common;
   rclcpp::Node::SharedPtr _ros_node;
+  std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> _executor;
   Entity _en;
 };
 
@@ -76,6 +77,8 @@ void ReadonlyPlugin::Configure(const Entity& entity,
 
   _readonly_common->read_sdf(sdf);
   _ros_node = std::make_shared<rclcpp::Node>(_readonly_common->get_name());
+  _executor = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+  _executor->add_node(_ros_node);
   _readonly_common->init(_ros_node);
 }
 
@@ -89,7 +92,7 @@ void ReadonlyPlugin::PreUpdate(const UpdateInfo& info,
     ecm.Component<components::Pose>(_en)->Data());
   auto sim_time =
     std::chrono::duration_cast<std::chrono::seconds>(info.simTime).count();
-  rclcpp::spin_some(_readonly_common->ros_node);
+  _executor->spin_some();
   _readonly_common->on_update(pose, sim_time);
 }
 

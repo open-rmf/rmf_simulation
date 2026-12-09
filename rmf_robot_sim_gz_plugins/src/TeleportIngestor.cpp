@@ -87,6 +87,7 @@ private:
   double _sim_time = 0.0;
 
   rclcpp::Node::SharedPtr _ros_node;
+  std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> _executor;
   gz::transport::Node _gz_node;
 
   std::unordered_map<std::string, Eigen::Isometry3d>
@@ -474,6 +475,8 @@ void TeleportIngestorPlugin::Configure(const Entity& entity,
   _guid = ecm.Component<components::Name>(_ingestor)->Data();
   gzwarn << "Initializing plugin with name " << _guid << std::endl;
   _ros_node = std::make_shared<rclcpp::Node>(_guid);
+  _executor = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+  _executor->add_node(_ros_node);
   init_ros_node();
   RCLCPP_INFO(_ros_node->get_logger(),
     "Started TeleportIngestorPlugin node...");
@@ -493,7 +496,7 @@ void TeleportIngestorPlugin::PreUpdate(const UpdateInfo& info,
   }
 
   // TODO parallel thread executor?
-  rclcpp::spin_some(_ros_node);
+  _executor->spin_some();
 
   // Don't update the pose if the simulation is paused
   if (info.paused)

@@ -89,6 +89,7 @@ private:
   std::unordered_map<std::string, FleetState::UniquePtr> _fleet_states;
   DispenserState _current_state;
   rclcpp::Node::SharedPtr _ros_node;
+  std::unique_ptr<rclcpp::executors::SingleThreadedExecutor> _executor;
 
   bool tried_fill_dispenser = false; // Set to true if fill_dispenser() has been called at least once
 
@@ -459,6 +460,8 @@ void TeleportDispenserPlugin::Configure(const Entity& entity,
   gzwarn << "Initializing plugin with name " << _guid << std::endl;
 
   _ros_node = std::make_shared<rclcpp::Node>(_guid);
+  _executor = std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+  _executor->add_node(_ros_node);
   init_ros_node();
   RCLCPP_INFO(_ros_node->get_logger(),
     "Started TeleportDispenserPlugin node...");
@@ -472,7 +475,7 @@ void TeleportDispenserPlugin::PreUpdate(const UpdateInfo& info,
   _sim_time =
     std::chrono::duration_cast<std::chrono::seconds>(info.simTime).count();
   // TODO parallel thread executor?
-  rclcpp::spin_some(_ros_node);
+  _executor->spin_some();
 
   // Don't update the pose if the simulation is paused
   if (info.paused)
