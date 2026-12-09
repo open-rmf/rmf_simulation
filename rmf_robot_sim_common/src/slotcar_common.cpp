@@ -610,7 +610,13 @@ SlotcarCommon::UpdateResult SlotcarCommon::update_diff_drive(
   const bool e_stop = [&]() -> bool
   {
     if (result.target_linear_speed_now > 0.0)
-      return emergency_stop(obstacle_positions, current_heading);
+    {
+      // A reversible slotcar drives backwards when result.v < 0, so look for
+      // obstacles in the direction of travel, not the direction it faces.
+      const Eigen::Vector3d travel_heading =
+        result.v < 0.0 ? Eigen::Vector3d(-current_heading) : current_heading;
+      return emergency_stop(obstacle_positions, travel_heading);
+    }
 
     return false;
   } ();
