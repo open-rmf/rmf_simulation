@@ -2,8 +2,8 @@
 Changelog for package rmf\_robot\_sim\_common
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+2.8.2 (2026-12-11)
+------------------
 * Check for obstacles in the direction a reversing slotcar moves (`#182 <https://github.com/open-rmf/rmf_simulation/issues/182>`_)
 * Link slotcar_common to rmf_robot_sim_utils (`#174 <https://github.com/open-rmf/rmf_simulation/issues/174>`_)
 * Contributors: AntonHansel, HappySamuel
