@@ -2,6 +2,11 @@
 Changelog for package rmf\_robot\_sim\_gz\_plugins
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* migrate away from deprecated spin_some (`#183 <https://github.com/open-rmf/rmf_simulation/issues/183>`_)
+* Contributors: Aaron Chong
+
 2.8.1 (2026-11-18)
 ------------------
 * bump cmake version (`#171 <https://github.com/open-rmf/rmf_simulation/issues/171>`_)
